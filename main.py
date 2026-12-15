@@ -1,3 +1,8 @@
+# Fastest Python factorer for integers below 2^62: one gcd against the
+# primorial of primes <= 2000 strips every small factor, deterministic
+# Miller-Rabin (Sinclair bases; 2,7,61 below 2^32) proves primality,
+# perfect square/cube checks split prime powers, and Pollard-Brent rho
+# with batched gcd (unrolled, product reduced every 3 steps) splits the rest.
 import os
 from math import gcd,isqrt
 P=int("60c38376397599395ea32af36cd6de39fee5b5a27f46514d5c4f5f08562b66e8fdf5c2299b5bb6d7e5b82a2f01f3a76880d66bc450832f1020f8604a7416dbee83e5bee248d5c6009114a7e78384e809118a1af9bd82012fc44e0a39f326d66c2516e0f6b8927028db6417f37a34fd9dd7541ee3e6bc147b92d9b50eb882de04f48c83259c8cdaaf6652b604c472ec8869a00f91e448773f822375b703790a8d389885fddd840a6397a003b4ba0aac3d3b94e73cf4d2f2b23e0f30dd22af600a58e2f7406e2b63ef94cdb4f3a7ea312d073ea21accaf53545a71f3694984d2fd8fc5e6e58e51fa57e142f0a56e8c2e0f5998ae44d5f8cc4f958330bc6e3541549198a13f7234b0b73956e42283eeee4037b74c28713c5e11603d027e52046b80a9dac46564accbba7b36ef006002bc4c5527a994fba2b0d5e17f62ad9149b50e0cd7e96058f19c2fc377d1ac6fece3bf1a2ea3e8b244b728edc5255c866e",16)
@@ -169,10 +174,11 @@ def factor(m,out):
         if prime(m):out.append(m);continue
         r=isqrt(m)
         if r*r==m:stack.append(r);stack.append(r);continue
-        r=round(m**(1/3))
-        while (r+1)**3<=m:r+=1
-        while r**3>m:r-=1
-        if r**3==m:stack.extend((r,r,r));continue
+        if m>8000000000:
+            r=round(m**(1/3))
+            while (r+1)**3<=m:r+=1
+            while r**3>m:r-=1
+            if r**3==m:stack.extend((r,r,r));continue
         d=rho(m);stack.append(d);stack.append(m//d)
 def main():
     I=os.environ.get("MAKEFUN_INPUT_DIR","/input")
